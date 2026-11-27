@@ -4,18 +4,100 @@ import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 
-export default function EvenementsPage() {
-  const [fbWidth, setFbWidth] = useState(500);
+const UPCOMING_EVENTS = [
+  {
+    endDate: '2026-11-27T23:59:59-05:00',
+    dateLabel: 'Vendredi 27 novembre — 16h00',
+    title: "La fermette à Jow s'installe au NamasThé",
+    location: 'Le Café NamasThé · Sherbrooke',
+    url: 'https://www.facebook.com/events/4882019628692398/',
+  },
+  {
+    endDate: '2026-11-28T23:59:59-05:00',
+    dateLabel: 'Samedi 28 novembre — 11h00',
+    title: 'Décoration de biscuits',
+    location: 'Le Café NamasThé · Sherbrooke',
+    url: 'https://www.facebook.com/events/1452141266879529/',
+  },
+  {
+    endDate: '2026-12-04T23:59:59-05:00',
+    dateLabel: 'Vendredi 4 décembre — 17h30',
+    title: '🔮 Soirée Café Tarot au NamasThé',
+    location: 'Le Café NamasThé · Sherbrooke',
+    url: 'https://www.facebook.com/events/1828961261675258/',
+  },
+  {
+    endDate: '2026-12-05T23:59:59-05:00',
+    dateLabel: 'Samedi 5 décembre — 10h00',
+    title: 'Une Napkin, Milles Idées ! — Crée ton ensemble de sous-verres',
+    location: 'Le Café NamasThé · Sherbrooke (avec Les Merveilles de Vickie)',
+    url: 'https://www.facebook.com/events/1471740901684813/',
+  },
+  {
+    endDate: '2026-12-11T23:59:59-05:00',
+    dateLabel: 'Vendredi 11 décembre — 10h00',
+    title: 'Ghislaine, Artiste peintre',
+    location: 'Le Café NamasThé · Sherbrooke',
+    url: 'https://www.facebook.com/events/1646091109823320/',
+  },
+  {
+    endDate: '2026-12-12T23:59:59-05:00',
+    dateLabel: 'Samedi 12 décembre — 10h00',
+    title: 'Un souvenir précieux, transformé en bijou unique',
+    location: 'Le Café NamasThé · Sherbrooke',
+    url: 'https://www.facebook.com/events/1162897079410500/',
+  },
+  {
+    endDate: '2026-12-18T23:59:59-05:00',
+    dateLabel: 'Vendredi 18 décembre — 18h00',
+    title: '🔮 Atelier de création de bouteilles magiques avec Feu Vert',
+    location: 'Le Café NamasThé · Sherbrooke',
+    url: 'https://www.facebook.com/events/1676798967362366/',
+  },
+  {
+    endDate: '2026-12-29T23:59:59-05:00',
+    dateLabel: 'Mardi 29 décembre — 13h00',
+    title: '🌙 Rencontre astrologique avec Marie-No.Astro au Café NamasThé',
+    location: 'Le Café NamasThé · Sherbrooke',
+    url: 'https://www.facebook.com/events/1772692757140295/',
+  },
+  {
+    endDate: '2027-01-09T23:59:59-05:00',
+    dateLabel: 'Samedi 9 janvier 2027 — 13h00',
+    title: "📚 Blind Date with a Book | Rencontre à l'aveugle avec un livre",
+    location: 'Le Café NamasThé · Sherbrooke',
+    url: 'https://www.facebook.com/events/1118511257756329/',
+  },
+  {
+    endDate: '2027-01-22T23:59:59-05:00',
+    dateLabel: 'Vendredi 22 janvier 2027 — 18h00',
+    title: '📚 Crée tes signets | Atelier créatif avec Maison Signet',
+    location: 'Le Café NamasThé · Sherbrooke',
+    url: 'https://www.facebook.com/events/2335236123714428/',
+  },
+  {
+    endDate: '2027-01-23T23:59:59-05:00',
+    dateLabel: 'Samedi 23 janvier 2027 — 10h00',
+    title: 'À la découverte de The Wild Veil | Art organique et créations mystiques',
+    location: '1086 Rue King Ouest, Sherbrooke',
+    url: 'https://www.facebook.com/events/1133535526197389/',
+  },
+  {
+    endDate: '2027-01-30T23:59:59-05:00',
+    dateLabel: 'Samedi 30 janvier 2027 — 10h00',
+    title: 'À la découverte de Les Bois de Coco | Créations personnalisées',
+    location: 'Le Café NamasThé · Sherbrooke',
+    url: 'https://www.facebook.com/events/1687920436376862/',
+  },
+];
 
+export default function EvenementsPage() {
+  const [visibleEvents, setVisibleEvents] = useState(UPCOMING_EVENTS);
+
+  // Masquer automatiquement les événements déjà passés
   useEffect(() => {
-    const updateWidth = () => {
-      // Le plugin officiel Facebook accepte une largeur entre 180px et 500px
-      const available = Math.floor(window.innerWidth - 64);
-      setFbWidth(Math.min(500, Math.max(280, available)));
-    };
-    updateWidth();
-    window.addEventListener('resize', updateWidth);
-    return () => window.removeEventListener('resize', updateWidth);
+    const now = new Date();
+    setVisibleEvents(UPCOMING_EVENTS.filter((evt) => new Date(evt.endDate) >= now));
   }, []);
 
   /* États du formulaire (provenant de reserver-nous) */
@@ -89,16 +171,126 @@ export default function EvenementsPage() {
       </section>
 
       {/* ========================================
-          CONTENU : Image et message "À venir"
+          CONTENU : Événements à venir (en haut de la page)
           ======================================== */}
-      <section className="section" style={{ textAlign: 'center', maxWidth: 800, margin: '0 auto', paddingBottom: 80 }}>
+      <section className="section" style={{ textAlign: 'center', maxWidth: 900, margin: '0 auto', paddingTop: 20, paddingBottom: 80 }}>
+        <h2 style={{ fontSize: '2.2rem', color: 'var(--text-dark)', marginBottom: '10px' }}>📅 Événements à venir</h2>
+        <p style={{ fontSize: '1.05rem', color: 'var(--text-medium)', marginBottom: '28px' }}>
+          Cliquez sur un événement pour voir tous les détails et confirmer votre présence sur Facebook.
+        </p>
+
+        {visibleEvents.length > 0 ? (
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
+            gap: '20px',
+            textAlign: 'left',
+            marginBottom: '32px'
+          }}>
+            {visibleEvents.map((evt, idx) => (
+              <a
+                key={idx}
+                href={evt.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                  background: '#FFFFFF',
+                  padding: '22px',
+                  borderRadius: '16px',
+                  borderTop: '4px solid var(--crimson)',
+                  boxShadow: 'var(--shadow-sm)',
+                  textDecoration: 'none',
+                  transition: 'transform 0.2s, box-shadow 0.2s'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.transform = 'translateY(-4px)';
+                  e.currentTarget.style.boxShadow = 'var(--shadow-md)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.transform = 'translateY(0)';
+                  e.currentTarget.style.boxShadow = 'var(--shadow-sm)';
+                }}
+              >
+                <div>
+                  <span style={{
+                    display: 'inline-block',
+                    color: 'var(--green-tropical)',
+                    fontWeight: 'bold',
+                    fontSize: '0.92rem',
+                    marginBottom: '8px'
+                  }}>
+                    {evt.dateLabel}
+                  </span>
+                  <h3 style={{
+                    fontSize: '1.15rem',
+                    color: 'var(--text-dark)',
+                    fontWeight: '700',
+                    margin: '0 0 10px 0',
+                    lineHeight: '1.35'
+                  }}>
+                    {evt.title}
+                  </h3>
+                  <p style={{
+                    fontSize: '0.92rem',
+                    color: 'var(--text-medium)',
+                    margin: '0 0 16px 0'
+                  }}>
+                    📍 {evt.location}
+                  </p>
+                </div>
+                <span style={{
+                  fontSize: '0.9rem',
+                  fontWeight: 'bold',
+                  color: '#1877F2'
+                }}>
+                  Voir sur Facebook →
+                </span>
+              </a>
+            ))}
+          </div>
+        ) : (
+          <div style={{ textAlign: 'center', background: 'var(--bg-light)', padding: '32px 24px', borderRadius: '16px', marginBottom: '28px', boxShadow: 'var(--shadow-sm)' }}>
+            <p style={{ fontSize: '1.15rem', color: 'var(--text-dark)', fontWeight: '600', marginBottom: '8px' }}>
+              De nouveaux événements arrivent bientôt ! ✨
+            </p>
+            <p style={{ fontSize: '0.98rem', color: 'var(--text-medium)', margin: 0 }}>
+              Consultez notre page Facebook pour les toutes dernières annonces.
+            </p>
+          </div>
+        )}
+
+        <div style={{ marginBottom: '48px' }}>
+          <a
+            href="https://www.facebook.com/namasthesherbrooke/events"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{
+              display: 'inline-block',
+              background: '#1877F2',
+              color: '#FFFFFF',
+              padding: '13px 28px',
+              borderRadius: '30px',
+              textDecoration: 'none',
+              fontWeight: 'bold',
+              fontSize: '1rem',
+              boxShadow: '0 4px 12px rgba(24, 119, 242, 0.25)'
+            }}
+          >
+            📅 Voir tous nos événements et mises à jour sur Facebook
+          </a>
+        </div>
+
         <div style={{ 
           position: 'relative', 
           width: '100%', 
+          maxWidth: '760px',
+          margin: '0 auto',
           aspectRatio: '4/3',
           borderRadius: '16px', 
           overflow: 'hidden',
-          marginBottom: '24px',
           boxShadow: 'var(--shadow-md)'
         }} className="event-img-container">
           <Image 
@@ -109,66 +301,6 @@ export default function EvenementsPage() {
             style={{ objectFit: 'cover' }} 
             priority
           />
-        </div>
-        <h2 style={{ fontSize: '2rem', color: 'var(--text-dark)', marginBottom: '12px' }}>Événements à venir</h2>
-        <p style={{ fontSize: '1rem', color: 'var(--text-medium)', marginBottom: '28px' }}>
-          Synchronisés automatiquement avec notre page Facebook officielle.
-        </p>
-
-        <div style={{
-          background: 'var(--bg-light)',
-          padding: '28px 16px',
-          borderRadius: '16px',
-          marginBottom: '32px',
-          boxShadow: 'var(--shadow-sm)',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          gap: '20px'
-        }}>
-          <div style={{
-            width: '100%',
-            maxWidth: `${fbWidth}px`,
-            borderRadius: '12px',
-            overflow: 'hidden',
-            background: '#FFFFFF',
-            boxShadow: '0 4px 16px rgba(0, 0, 0, 0.06)'
-          }}>
-            <iframe
-              src={`https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2Fnamasthesherbrooke&tabs=events&width=${fbWidth}&height=650&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=false&locale=fr_CA`}
-              width={fbWidth}
-              height="650"
-              style={{ border: 'none', overflow: 'hidden', display: 'block', width: '100%' }}
-              scrolling="no"
-              frameBorder="0"
-              allowFullScreen={true}
-              allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-              title="Événements à venir — Café NamasThé sur Facebook"
-            />
-          </div>
-
-          <p style={{ fontSize: '0.9rem', color: 'var(--text-medium)', margin: 0 }}>
-            Le calendrier ne s&apos;affiche pas ? (Certains bloqueurs de pisteurs masquent Facebook.)
-          </p>
-
-          <a
-            href="https://www.facebook.com/namasthesherbrooke/events"
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{
-              display: 'inline-block',
-              background: '#1877F2',
-              color: '#FFFFFF',
-              padding: '12px 26px',
-              borderRadius: '30px',
-              textDecoration: 'none',
-              fontWeight: 'bold',
-              fontSize: '0.95rem',
-              boxShadow: '0 4px 12px rgba(24, 119, 242, 0.25)'
-            }}
-          >
-            📅 Voir tous nos événements sur Facebook
-          </a>
         </div>
       </section>
 
