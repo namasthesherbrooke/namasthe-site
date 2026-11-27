@@ -100,7 +100,7 @@ export default function Header() {
         <nav className="nav-container">
           {/* Logo du café */}
           <Link href="/" className="nav-logo" id="nav-logo">
-            <img src="/logo-new.png" alt="Café Namasthé" className="nav-logo-img" />
+            <img src="/logo-v2.png" alt="Café Namasthé" className="nav-logo-img" />
           </Link>
 
           {/* Liens de navigation (desktop) */}
