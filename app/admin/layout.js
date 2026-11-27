@@ -3,37 +3,69 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { supabase } from '@/lib/supabaseClient';
 
 export default function AdminLayout({ children }) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const pathname = usePathname();
 
   useEffect(() => {
-    // Vérifier si l'admin est déjà connecté
+    // Vérifier si l'admin est déjà connecté (localStorage ou session Supabase admin)
     const isAuth = localStorage.getItem('namasthe_admin_auth') === 'true';
     if (isAuth) {
       setIsAuthenticated(true);
+      return;
     }
+
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session?.user?.email === 'namasthesherbrooke@gmail.com') {
+        localStorage.setItem('namasthe_admin_auth', 'true');
+        setIsAuthenticated(true);
+      }
+    });
   }, []);
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    // PIN simple pour l'instant (à changer en production si désiré)
+    setError('');
+    setIsLoading(true);
+
+    // 1. Accepter le mot de passe rapide du portail
     const normalizedPassword = password.toLowerCase().trim();
     if (normalizedPassword === 'namasthe2026' || normalizedPassword === 'namasthé2026') {
       localStorage.setItem('namasthe_admin_auth', 'true');
       setIsAuthenticated(true);
-      setError('');
-    } else {
-      setError('Mot de passe incorrect');
+      setIsLoading(false);
+      return;
+    }
+
+    // 2. Sinon, vérifier avec le mot de passe du compte Supabase administrateur
+    try {
+      const { data, error: authError } = await supabase.auth.signInWithPassword({
+        email: 'namasthesherbrooke@gmail.com',
+        password: password,
+      });
+
+      if (!authError && data?.user?.email === 'namasthesherbrooke@gmail.com') {
+        localStorage.setItem('namasthe_admin_auth', 'true');
+        setIsAuthenticated(true);
+      } else {
+        setError('Mot de passe incorrect');
+      }
+    } catch {
+      setError('Erreur de connexion. Veuillez réessayer.');
+    } finally {
+      setIsLoading(false);
     }
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     localStorage.removeItem('namasthe_admin_auth');
+    await supabase.auth.signOut().catch(() => {});
     setIsAuthenticated(false);
   };
 
@@ -56,13 +88,23 @@ export default function AdminLayout({ children }) {
             {error && <p style={{ color: 'red', marginBottom: '15px', fontSize: '0.9rem' }}>{error}</p>}
             <button 
               type="submit"
-              style={{ width: '100%', padding: '14px', background: 'var(--crimson)', color: 'white', border: 'none', borderRadius: '8px', fontSize: '1.1rem', fontWeight: 'bold', cursor: 'pointer', transition: 'background 0.2s' }}
-              onMouseEnter={(e) => e.target.style.background = 'var(--crimson-light)'}
+              disabled={isLoading}
+              style={{ width: '100%', padding: '14px', background: 'var(--crimson)', color: 'white', border: 'none', borderRadius: '8px', fontSize: '1.1rem', fontWeight: 'bold', cursor: isLoading ? 'not-allowed' : 'pointer', opacity: isLoading ? 0.7 : 1, transition: 'background 0.2s' }}
+              onMouseEnter={(e) => { if (!isLoading) e.target.style.background = 'var(--crimson-light)'; }}
               onMouseLeave={(e) => e.target.style.background = 'var(--crimson)'}
             >
-              Accéder
+              {isLoading ? 'Vérification...' : 'Accéder'}
             </button>
           </form>
+
+          <div style={{ marginTop: '18px' }}>
+            <Link
+              href="/mot-de-passe-oublie?email=namasthesherbrooke@gmail.com"
+              style={{ fontSize: '0.9rem', color: 'var(--crimson)', textDecoration: 'underline' }}
+            >
+              Mot de passe oublié ?
+            </Link>
+          </div>
         </div>
       </div>
     );

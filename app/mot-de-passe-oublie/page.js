@@ -1,11 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, Suspense } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { supabase } from '@/lib/supabaseClient';
 
-export default function MotDePasseOubliePage() {
-  const [email, setEmail] = useState('');
+function MotDePasseOublieContent() {
+  const searchParams = useSearchParams();
+  const [email, setEmail] = useState(searchParams.get('email') || '');
   const [status, setStatus] = useState('idle'); // 'idle', 'loading', 'success', 'error'
   const [errorMessage, setErrorMessage] = useState('');
 
@@ -89,5 +91,17 @@ export default function MotDePasseOubliePage() {
         )}
       </div>
     </section>
+  );
+}
+
+export default function MotDePasseOubliePage() {
+  return (
+    <Suspense fallback={
+      <section className="section" style={{ minHeight: '70vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ textAlign: 'center', color: 'var(--text-medium)' }}>Chargement...</div>
+      </section>
+    }>
+      <MotDePasseOublieContent />
+    </Suspense>
   );
 }

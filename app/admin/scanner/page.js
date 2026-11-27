@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, Suspense, useEffect } from 'react';
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { supabase } from '@/lib/supabaseClient';
 import { Html5QrcodeScanner, Html5QrcodeScanType } from 'html5-qrcode';
@@ -264,6 +265,14 @@ function ScannerContent() {
             required
           />
           <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>Accéder</button>
+          <div style={{ marginTop: '16px', textAlign: 'center' }}>
+            <Link
+              href="/mot-de-passe-oublie?email=namasthesherbrooke@gmail.com"
+              style={{ fontSize: '0.9rem', color: 'var(--crimson)', textDecoration: 'underline' }}
+            >
+              Mot de passe oublié ?
+            </Link>
+          </div>
         </form>
       </div>
     );
