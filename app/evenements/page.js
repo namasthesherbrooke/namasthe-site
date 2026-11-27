@@ -1,10 +1,23 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 
 export default function EvenementsPage() {
+  const [fbWidth, setFbWidth] = useState(500);
+
+  useEffect(() => {
+    const updateWidth = () => {
+      // Le plugin officiel Facebook accepte une largeur entre 180px et 500px
+      const available = Math.floor(window.innerWidth - 64);
+      setFbWidth(Math.min(500, Math.max(280, available)));
+    };
+    updateWidth();
+    window.addEventListener('resize', updateWidth);
+    return () => window.removeEventListener('resize', updateWidth);
+  }, []);
+
   /* États du formulaire (provenant de reserver-nous) */
   const [formData, setFormData] = useState({
     nom: '',
@@ -97,30 +110,64 @@ export default function EvenementsPage() {
             priority
           />
         </div>
-        <h2 style={{ fontSize: '2rem', color: 'var(--text-dark)', marginBottom: '32px' }}>Événements à venir</h2>
-        
-        <div style={{ textAlign: 'center', background: 'var(--bg-light)', padding: '36px 28px', borderRadius: '16px', marginBottom: '32px', boxShadow: 'var(--shadow-sm)' }}>
-          <div style={{ fontSize: '2rem', marginBottom: '12px' }}>✨</div>
-          <p style={{ fontSize: '1.2rem', color: 'var(--text-dark)', fontWeight: '600', marginBottom: '10px' }}>
-            De nouveaux événements arrivent bientôt !
+        <h2 style={{ fontSize: '2rem', color: 'var(--text-dark)', marginBottom: '12px' }}>Événements à venir</h2>
+        <p style={{ fontSize: '1rem', color: 'var(--text-medium)', marginBottom: '28px' }}>
+          Synchronisés automatiquement avec notre page Facebook officielle.
+        </p>
+
+        <div style={{
+          background: 'var(--bg-light)',
+          padding: '28px 16px',
+          borderRadius: '16px',
+          marginBottom: '32px',
+          boxShadow: 'var(--shadow-sm)',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: '20px'
+        }}>
+          <div style={{
+            width: '100%',
+            maxWidth: `${fbWidth}px`,
+            borderRadius: '12px',
+            overflow: 'hidden',
+            background: '#FFFFFF',
+            boxShadow: '0 4px 16px rgba(0, 0, 0, 0.06)'
+          }}>
+            <iframe
+              src={`https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2Fnamasthesherbrooke&tabs=events&width=${fbWidth}&height=650&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=false&locale=fr_CA`}
+              width={fbWidth}
+              height="650"
+              style={{ border: 'none', overflow: 'hidden', display: 'block', width: '100%' }}
+              scrolling="no"
+              frameBorder="0"
+              allowFullScreen={true}
+              allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+              title="Événements à venir — Café NamasThé sur Facebook"
+            />
+          </div>
+
+          <p style={{ fontSize: '0.9rem', color: 'var(--text-medium)', margin: 0 }}>
+            Le calendrier ne s&apos;affiche pas ? (Certains bloqueurs de pisteurs masquent Facebook.)
           </p>
-          <p style={{ fontSize: '1rem', color: 'var(--text-medium)', lineHeight: '1.6', maxWidth: '540px', margin: '0 auto 20px' }}>
-            Aucun événement public n&apos;est planifié pour le moment. Suivez-nous sur nos réseaux sociaux pour ne rien manquer, ou contactez-nous pour organiser votre propre événement privé ou corporatif !
-          </p>
+
           <a
-            href="#formulaire"
+            href="https://www.facebook.com/namasthesherbrooke/events"
+            target="_blank"
+            rel="noopener noreferrer"
             style={{
               display: 'inline-block',
-              background: 'var(--crimson)',
-              color: 'var(--white)',
-              padding: '10px 24px',
+              background: '#1877F2',
+              color: '#FFFFFF',
+              padding: '12px 26px',
               borderRadius: '30px',
               textDecoration: 'none',
               fontWeight: 'bold',
-              fontSize: '0.95rem'
+              fontSize: '0.95rem',
+              boxShadow: '0 4px 12px rgba(24, 119, 242, 0.25)'
             }}
           >
-            Organiser un événement avec nous
+            📅 Voir tous nos événements sur Facebook
           </a>
         </div>
       </section>
