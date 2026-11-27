@@ -163,29 +163,29 @@ export default function Home() {
       </section>
 
       {/* ========================================
-          Bannière Promotionnelle - Menu d'Automne
+          Bannière Promotionnelle - Menu d'Hiver
           ======================================== */}
-      <section className="fade-in-hidden" style={{ background: '#FFFDF9', padding: '40px 20px', textAlign: 'center' }}>
-        <div style={{ maxWidth: '800px', margin: '0 auto' }}>
+      <section className="fade-in-hidden" style={{ background: '#FFF9FA', padding: '40px 20px', textAlign: 'center' }}>
+        <div style={{ maxWidth: '860px', margin: '0 auto' }}>
           <img 
-            src="/images/menu-automne.jpg" 
-            alt="Le menu d'Automne arrive au NamasThé" 
+            src="/images/menu-hiver.jpg" 
+            alt="Saveurs d'hiver au Café NamasThé — Sans sucre ajouté" 
             style={{ 
               width: '100%', 
               height: 'auto', 
               borderRadius: '20px', 
-              boxShadow: '0 10px 30px rgba(0,0,0,0.15)',
+              boxShadow: '0 10px 30px rgba(139, 0, 46, 0.15)',
               marginBottom: '24px'
             }} 
           />
-          <h2 style={{ fontSize: 'clamp(1.5rem, 4vw, 2.2rem)', marginBottom: '12px', fontFamily: 'var(--font-serif)', color: '#D35400' }}>
-            🍂 Le menu automnal arrive bientôt ! 🍁
+          <h2 style={{ fontSize: 'clamp(1.5rem, 4vw, 2.2rem)', marginBottom: '12px', fontFamily: 'var(--font-serif)', color: '#8B002E' }}>
+            ❄️ Les Saveurs d’Hiver sont arrivées ! ✨
           </h2>
           <p style={{ fontSize: '1.1rem', marginBottom: '20px', fontWeight: '500', color: '#5A4A42' }}>
-            Shake Cheesecake pomme épicée, Pumpkin Cream Chai, Café Latté Tarte aux pommes caramel ou Méga Thé Moka blanc épicé... Lequel allez-vous choisir en premier ?
+            Chaï Pain d'Épices, Latté Lait de Poule Praliné, Matcha Biscuit de Noël, Méga Thé Canneberge-Orange Givrée ou Shake Chocolat Blanc Menthe Poivrée — tous sans sucre ajouté pour un temps limité !
           </p>
-          <Link href="/menu-automne" className="btn" style={{ background: '#D35400', color: '#FFF', padding: '12px 28px', borderRadius: '30px', fontWeight: 'bold', textDecoration: 'none', display: 'inline-block', boxShadow: '0 4px 15px rgba(211,84,0,0.3)', transition: 'transform 0.2s' }} onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'} onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}>
-            Découvrir toutes les nouveautés
+          <Link href="/menu-hiver" className="btn" style={{ background: '#8B002E', color: '#FFF', padding: '12px 28px', borderRadius: '30px', fontWeight: 'bold', textDecoration: 'none', display: 'inline-block', boxShadow: '0 4px 15px rgba(139, 0, 46, 0.3)', transition: 'transform 0.2s' }} onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'} onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}>
+            Découvrir les Saveurs d'hiver
           </Link>
         </div>
       </section>
