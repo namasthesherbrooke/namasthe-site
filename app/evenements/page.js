@@ -99,30 +99,29 @@ export default function EvenementsPage() {
         </div>
         <h2 style={{ fontSize: '2rem', color: 'var(--text-dark)', marginBottom: '32px' }}>Événements à venir</h2>
         
-        <div style={{ textAlign: 'left', background: 'var(--bg-light)', padding: '32px', borderRadius: '16px', marginBottom: '32px', boxShadow: 'var(--shadow-sm)' }}>
-          <ul style={{ listStyleType: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '24px' }}>
-            
-
-            <li style={{ paddingBottom: '20px', borderBottom: '1px solid #Eae4d8' }}>
-              <span style={{ color: 'var(--green-tropical)', fontWeight: 'bold', fontSize: '1.2rem', display: 'block', marginBottom: '6px' }}>28 Août — 18h30 à 20h30</span>
-              <span style={{ fontSize: '1.1rem', color: 'var(--text-dark)', fontWeight: '600', display: 'block' }}>Soirées découverte à la Placette</span>
-              <span style={{ fontSize: '1rem', color: 'var(--text-medium)', display: 'block', marginTop: '4px' }}>📍 Parc Jacques-Cartier, Sherbrooke</span>
-            </li>
-
-            <li style={{ paddingBottom: '20px', borderBottom: '1px solid #Eae4d8' }}>
-              <span style={{ color: 'var(--green-tropical)', fontWeight: 'bold', fontSize: '1.2rem', display: 'block', marginBottom: '6px' }}>4, 11 et 18 Septembre — 18h30 à 20h30</span>
-              <span style={{ fontSize: '1.1rem', color: 'var(--text-dark)', fontWeight: '600', display: 'block' }}>Soirées découverte à la Placette</span>
-              <span style={{ fontSize: '1rem', color: 'var(--text-medium)', display: 'block', marginTop: '4px' }}>📍 Parc Jacques-Cartier, Sherbrooke <br/><em style={{ fontSize: '0.9rem', color: 'var(--text-medium)' }}>(Plus d'informations à venir)</em></span>
-            </li>
-
-            <li style={{ paddingBottom: '4px' }}>
-              <span style={{ color: 'var(--green-tropical)', fontWeight: 'bold', fontSize: '1.2rem', display: 'block', marginBottom: '6px' }}>10 Octobre — 9h à 15h</span>
-              <span style={{ fontSize: '1.1rem', color: 'var(--text-dark)', fontWeight: '600', display: 'block' }}>Décore ta citrouille !</span>
-              <span style={{ fontSize: '1rem', color: 'var(--text-medium)', display: 'block', marginTop: '4px' }}>📍 Au Marché de la Gare de Sherbrooke</span>
-              <span style={{ fontSize: '0.95rem', color: 'var(--crimson)', display: 'block', marginTop: '4px', fontWeight: 'bold' }}>⚠️ Note : Notre succursale au 1086 King Ouest sera fermée.</span>
-            </li>
-
-          </ul>
+        <div style={{ textAlign: 'center', background: 'var(--bg-light)', padding: '36px 28px', borderRadius: '16px', marginBottom: '32px', boxShadow: 'var(--shadow-sm)' }}>
+          <div style={{ fontSize: '2rem', marginBottom: '12px' }}>✨</div>
+          <p style={{ fontSize: '1.2rem', color: 'var(--text-dark)', fontWeight: '600', marginBottom: '10px' }}>
+            De nouveaux événements arrivent bientôt !
+          </p>
+          <p style={{ fontSize: '1rem', color: 'var(--text-medium)', lineHeight: '1.6', maxWidth: '540px', margin: '0 auto 20px' }}>
+            Aucun événement public n&apos;est planifié pour le moment. Suivez-nous sur nos réseaux sociaux pour ne rien manquer, ou contactez-nous pour organiser votre propre événement privé ou corporatif !
+          </p>
+          <a
+            href="#formulaire"
+            style={{
+              display: 'inline-block',
+              background: 'var(--crimson)',
+              color: 'var(--white)',
+              padding: '10px 24px',
+              borderRadius: '30px',
+              textDecoration: 'none',
+              fontWeight: 'bold',
+              fontSize: '0.95rem'
+            }}
+          >
+            Organiser un événement avec nous
+          </a>
         </div>
       </section>
 
