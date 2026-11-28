@@ -6,17 +6,12 @@ import Link from 'next/link';
 
 const UPCOMING_EVENTS = [
   {
-    endDate: '2026-11-27T23:59:59-05:00',
-    dateLabel: 'Vendredi 27 novembre — 16h00',
-    title: "La fermette à Jow s'installe au NamasThé",
-    location: 'Le Café NamasThé · Sherbrooke',
-    url: 'https://www.facebook.com/events/4882019628692398/',
-  },
-  {
     endDate: '2026-11-28T23:59:59-05:00',
     dateLabel: 'Samedi 28 novembre — 11h00',
     title: 'Décoration de biscuits',
     location: 'Le Café NamasThé · Sherbrooke',
+    price: "Gratuit avec l'achat d'un breuvage",
+    priceType: 'free',
     url: 'https://www.facebook.com/events/1452141266879529/',
   },
   {
@@ -24,6 +19,8 @@ const UPCOMING_EVENTS = [
     dateLabel: 'Vendredi 4 décembre — 17h30',
     title: '🔮 Soirée Café Tarot au NamasThé',
     location: 'Le Café NamasThé · Sherbrooke',
+    price: 'Sur inscription (détails sur Facebook)',
+    priceType: 'info',
     url: 'https://www.facebook.com/events/1828961261675258/',
   },
   {
@@ -31,6 +28,8 @@ const UPCOMING_EVENTS = [
     dateLabel: 'Samedi 5 décembre — 10h00',
     title: 'Une Napkin, Milles Idées ! — Crée ton ensemble de sous-verres',
     location: 'Le Café NamasThé · Sherbrooke (avec Les Merveilles de Vickie)',
+    price: '25 $ / personne (matériel inclus)',
+    priceType: 'paid',
     url: 'https://www.facebook.com/events/1471740901684813/',
   },
   {
@@ -38,6 +37,8 @@ const UPCOMING_EVENTS = [
     dateLabel: 'Vendredi 11 décembre — 10h00',
     title: 'Ghislaine, Artiste peintre',
     location: 'Le Café NamasThé · Sherbrooke',
+    price: 'Entrée libre (rencontre & découverte)',
+    priceType: 'free',
     url: 'https://www.facebook.com/events/1646091109823320/',
   },
   {
@@ -45,6 +46,8 @@ const UPCOMING_EVENTS = [
     dateLabel: 'Samedi 12 décembre — 10h00',
     title: 'Un souvenir précieux, transformé en bijou unique',
     location: 'Le Café NamasThé · Sherbrooke',
+    price: 'Entrée libre (rencontre & découverte)',
+    priceType: 'free',
     url: 'https://www.facebook.com/events/1162897079410500/',
   },
   {
@@ -52,6 +55,8 @@ const UPCOMING_EVENTS = [
     dateLabel: 'Vendredi 18 décembre — 18h00',
     title: '🔮 Atelier de création de bouteilles magiques avec Feu Vert',
     location: 'Le Café NamasThé · Sherbrooke',
+    price: '38 $ / personne (breuvage & matériel inclus)',
+    priceType: 'paid',
     url: 'https://www.facebook.com/events/1676798967362366/',
   },
   {
@@ -59,6 +64,8 @@ const UPCOMING_EVENTS = [
     dateLabel: 'Mardi 29 décembre — 13h00',
     title: '🌙 Rencontre astrologique avec Marie-No.Astro au Café NamasThé',
     location: 'Le Café NamasThé · Sherbrooke',
+    price: 'Tarif à venir (sur inscription)',
+    priceType: 'info',
     url: 'https://www.facebook.com/events/1772692757140295/',
   },
   {
@@ -66,6 +73,8 @@ const UPCOMING_EVENTS = [
     dateLabel: 'Samedi 9 janvier 2027 — 13h00',
     title: "📚 Blind Date with a Book | Rencontre à l'aveugle avec un livre",
     location: 'Le Café NamasThé · Sherbrooke',
+    price: '40 $ / personne (breuvage & matériel inclus)',
+    priceType: 'paid',
     url: 'https://www.facebook.com/events/1118511257756329/',
   },
   {
@@ -73,6 +82,8 @@ const UPCOMING_EVENTS = [
     dateLabel: 'Vendredi 22 janvier 2027 — 18h00',
     title: '📚 Crée tes signets | Atelier créatif avec Maison Signet',
     location: 'Le Café NamasThé · Sherbrooke',
+    price: '28 $ + taxes / personne (breuvage inclus)',
+    priceType: 'paid',
     url: 'https://www.facebook.com/events/2335236123714428/',
   },
   {
@@ -80,6 +91,8 @@ const UPCOMING_EVENTS = [
     dateLabel: 'Samedi 23 janvier 2027 — 10h00',
     title: 'À la découverte de The Wild Veil | Art organique et créations mystiques',
     location: '1086 Rue King Ouest, Sherbrooke',
+    price: 'Entrée libre, sans réservation',
+    priceType: 'free',
     url: 'https://www.facebook.com/events/1133535526197389/',
   },
   {
@@ -87,6 +100,8 @@ const UPCOMING_EVENTS = [
     dateLabel: 'Samedi 30 janvier 2027 — 10h00',
     title: 'À la découverte de Les Bois de Coco | Créations personnalisées',
     location: 'Le Café NamasThé · Sherbrooke',
+    price: 'Entrée gratuite, sans réservation',
+    priceType: 'free',
     url: 'https://www.facebook.com/events/1687920436376862/',
   },
 ];
@@ -236,10 +251,32 @@ export default function EvenementsPage() {
                   <p style={{
                     fontSize: '0.92rem',
                     color: 'var(--text-medium)',
-                    margin: '0 0 16px 0'
+                    margin: '0 0 12px 0'
                   }}>
                     📍 {evt.location}
                   </p>
+                  {evt.price && (
+                    <div style={{
+                      display: 'inline-block',
+                      padding: '6px 12px',
+                      borderRadius: '10px',
+                      fontSize: '0.88rem',
+                      fontWeight: '700',
+                      marginBottom: '16px',
+                      background: evt.priceType === 'free'
+                        ? '#E8F5E9'
+                        : evt.priceType === 'paid'
+                        ? '#FCE4EC'
+                        : '#F3EFEA',
+                      color: evt.priceType === 'free'
+                        ? '#2E7D32'
+                        : evt.priceType === 'paid'
+                        ? '#8B002E'
+                        : '#5A4A42'
+                    }}>
+                      🎟️ {evt.price}
+                    </div>
+                  )}
                 </div>
                 <span style={{
                   fontSize: '0.9rem',
