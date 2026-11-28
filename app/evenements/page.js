@@ -19,8 +19,8 @@ const UPCOMING_EVENTS = [
     dateLabel: 'Vendredi 4 décembre — 17h30',
     title: '🔮 Soirée Café Tarot au NamasThé',
     location: 'Le Café NamasThé · Sherbrooke',
-    price: 'Sur inscription (détails sur Facebook)',
-    priceType: 'info',
+    price: 'Contribution volontaire (don suggéré 15–20 $)',
+    priceType: 'paid',
     url: 'https://www.facebook.com/events/1828961261675258/',
   },
   {
