@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 
-const DAYS_OPTIONS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi'];
+const MONDAY_OPTION = 'Lundi — Journée privilégiée';
+const OTHER_DAYS_OPTIONS = ['Mardi', 'Mercredi', 'Jeudi', 'Vendredi'];
 
 const TIME_OPTIONS = [
   { value: 'Matin (7h00 – 11h00)', label: 'Matin', hours: '7h00 – 11h00' },
@@ -10,7 +11,29 @@ const TIME_OPTIONS = [
   { value: 'Après-midi (14h00 – 17h00)', label: 'Après-midi', hours: '14h00 – 17h00' },
 ];
 
+const PAYMENT_OPTIONS = [
+  'Chaque participant paie son breuvage.',
+  "L'employeur offre les breuvages.",
+  "L'employeur contribue à une partie du coût.",
+  'À déterminer.',
+];
+
+const OCCASION_OPTIONS = [
+  'Découverte du Café NamasThé.',
+  'Reconnaissance des employés.',
+  "Activité d'équipe.",
+  'Occasion spéciale.',
+  'Simple pause gourmande entre collègues.',
+  'Autre.',
+];
+
 const TRIED_OPTIONS = ['Oui', 'Non', 'Certains membres oui'];
+
+const SOCIAL_COLLAB_OPTIONS = [
+  'Oui, avec plaisir!',
+  'Peut-être, à discuter.',
+  'Non.',
+];
 
 const INITIAL_FORM = {
   orgName: '',
@@ -23,9 +46,14 @@ const INITIAL_FORM = {
   province: 'Québec',
   postal: '',
   teamSize: '',
+  estimatedOrders: '',
+  paymentOption: '',
+  occasion: '',
+  preferredDate: '',
   days: [],
   times: [],
   triedBefore: '',
+  socialCollaboration: '',
   dietary: '',
   notes: '',
 };
@@ -42,6 +70,13 @@ function formatPhone(raw) {
     return `(${digits}`;
   }
   return '';
+}
+
+function formatDateFr(isoDate) {
+  if (!isoDate) return '';
+  const parts = isoDate.split('-');
+  if (parts.length !== 3) return isoDate;
+  return `${parts[2]}/${parts[1]}/${parts[0]}`;
 }
 
 export default function TourneeNamasthePage() {
@@ -85,7 +120,8 @@ export default function TourneeNamasthePage() {
       !form.street1.trim() ||
       !form.city.trim() ||
       !form.postal.trim() ||
-      !form.teamSize
+      !form.teamSize ||
+      !form.estimatedOrders
     ) {
       setErrorMessage("Veuillez remplir tous les champs obligatoires marqués d'un astérisque (*).");
       return;
@@ -99,6 +135,7 @@ export default function TourneeNamasthePage() {
         body: JSON.stringify({
           ...form,
           teamSize: Number(form.teamSize),
+          estimatedOrders: Number(form.estimatedOrders),
         }),
       });
 
@@ -126,6 +163,8 @@ export default function TourneeNamasthePage() {
     setErrorMessage('');
   };
 
+  const isMondayChecked = form.days.includes(MONDAY_OPTION);
+
   return (
     <section
       className="section"
@@ -142,23 +181,38 @@ export default function TourneeNamasthePage() {
           <div className="tournee-logo-wrap">
             <img src="/logo-v2.png" alt="Café Namasthé" className="tournee-logo" />
           </div>
-          <div className="section-badge">💚 Pour les équipes locales</div>
+          <div className="section-badge">💗 Pour les équipes locales</div>
           <h1>Demande de Tournée NamasThé</h1>
-          <p>
-            On adore gâter votre équipe ! 💚 Nos tournées NamasThé sont une belle façon de vous
-            apporter gratuitement nos thés énergisants et boissons bien-être dans les entreprises
-            locales, écoles, cliniques et milieux de la santé, gyms et organismes communautaires.
-            Remplissez le formulaire ci-dessous et on vous contactera rapidement ! ✨
-          </p>
+          <div className="tournee-intro-copy">
+            <p className="tournee-intro-lead">Le NamasThé vient à votre rencontre! 💗</p>
+            <p>
+              Découvrez nos breuvages directement sur votre lieu de travail grâce à nos tournées
+              destinées aux entreprises, écoles, cliniques, commerces, gyms et organismes de
+              Sherbrooke et des environs.
+            </p>
+            <p>
+              Chaque tournée est personnalisée selon le nombre de participants, votre emplacement et
+              vos besoins. Profitez d&apos;offres découverte adaptées à votre équipe!
+            </p>
+            <p>
+              La personne qui organise la tournée pourrait également bénéficier de son breuvage à
+              prix réduit ou gratuitement, selon la commande.
+            </p>
+            <p>
+              Remplissez notre formulaire sans engagement afin que nous puissions vous proposer une
+              formule adaptée.
+            </p>
+          </div>
         </header>
 
         {submittedData ? (
           <div className="tournee-confirmation">
             <div className="tournee-check-icon">✅</div>
-            <h2>Merci pour votre demande ! 💚</h2>
+            <h2>Merci pour votre demande ! 💗</h2>
             <p>
-              L&apos;équipe du Café Namasthé a bien reçu votre demande de tournée et vous contactera
-              très bientôt pour confirmer la date et les détails.
+              L&apos;équipe du Café NamasThé a bien reçu votre demande et communiquera avec vous
+              très bientôt pour discuter de votre offre personnalisée, des tarifs et de nos
+              disponibilités.
             </p>
 
             <div className="tournee-summary">
@@ -185,9 +239,31 @@ export default function TourneeNamasthePage() {
                 </strong>
               </div>
               <div className="tournee-summary-row">
-                <span>Nombre de membres</span>
+                <span>Nombre total de membres</span>
                 <strong>{submittedData.teamSize} personnes</strong>
               </div>
+              <div className="tournee-summary-row">
+                <span>Commandes estimées</span>
+                <strong>{submittedData.estimatedOrders} breuvages</strong>
+              </div>
+              {submittedData.paymentOption && (
+                <div className="tournee-summary-row">
+                  <span>Mode de paiement envisagé</span>
+                  <strong>{submittedData.paymentOption}</strong>
+                </div>
+              )}
+              {submittedData.occasion && (
+                <div className="tournee-summary-row">
+                  <span>Occasion</span>
+                  <strong>{submittedData.occasion}</strong>
+                </div>
+              )}
+              {submittedData.preferredDate && (
+                <div className="tournee-summary-row">
+                  <span>Date précise en tête</span>
+                  <strong>{formatDateFr(submittedData.preferredDate)}</strong>
+                </div>
+              )}
               <div className="tournee-summary-row">
                 <span>Journées souhaitées</span>
                 <strong>
@@ -204,6 +280,12 @@ export default function TourneeNamasthePage() {
                 <div className="tournee-summary-row">
                   <span>Déjà essayé le NamasThé</span>
                   <strong>{submittedData.triedBefore}</strong>
+                </div>
+              )}
+              {submittedData.socialCollaboration && (
+                <div className="tournee-summary-row">
+                  <span>Partage sur les réseaux sociaux</span>
+                  <strong>{submittedData.socialCollaboration}</strong>
                 </div>
               )}
               {submittedData.dietary && (
@@ -235,7 +317,7 @@ export default function TourneeNamasthePage() {
             <div className="tournee-section">
               <div className="tournee-section-head">
                 <h2>Vos coordonnées</h2>
-                <p>Pour que notre équipe puisse organiser votre livraison.</p>
+                <p>Pour que notre équipe puisse communiquer avec vous.</p>
               </div>
 
               <div className="form-grid">
@@ -307,11 +389,11 @@ export default function TourneeNamasthePage() {
               </div>
             </div>
 
-            {/* Section 2 : Détails de la tournée */}
+            {/* Section 2 : Détails de la tournée et de la commande */}
             <div className="tournee-section">
               <div className="tournee-section-head">
                 <h2>Détails de la Tournée NamasThé</h2>
-                <p>Où et quand aimeriez-vous nous recevoir ?</p>
+                <p>Où, quand et comment souhaitez-vous organiser votre tournée ?</p>
               </div>
 
               <div className="form-grid">
@@ -400,7 +482,38 @@ export default function TourneeNamasthePage() {
                     required
                     value={form.teamSize}
                     onChange={handleFieldChange}
+                    placeholder="Ex. : 20"
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="estimatedOrders">
+                    Combien de personnes seraient susceptibles de commander un breuvage?{' '}
+                    <span className="required-star">*</span>
+                  </label>
+                  <input
+                    id="estimatedOrders"
+                    name="estimatedOrders"
+                    type="number"
+                    min="1"
+                    required
+                    value={form.estimatedOrders}
+                    onChange={handleFieldChange}
                     placeholder="Ex. : 12"
+                  />
+                </div>
+
+                <div className="form-group full">
+                  <label htmlFor="preferredDate">
+                    Avez-vous une date précise en tête?{' '}
+                    <span className="tournee-choices-sub">(facultatif)</span>
+                  </label>
+                  <input
+                    id="preferredDate"
+                    name="preferredDate"
+                    type="date"
+                    value={form.preferredDate}
+                    onChange={handleFieldChange}
                   />
                 </div>
               </div>
@@ -408,11 +521,32 @@ export default function TourneeNamasthePage() {
               {/* Journées préférées */}
               <div className="tournee-choices-group">
                 <label className="tournee-choices-label">
-                  Journées préférées pour la livraison{' '}
+                  Journées préférées pour la tournée{' '}
                   <span className="tournee-choices-sub">(plusieurs choix possibles)</span>
                 </label>
-                <div className="tournee-days-grid">
-                  {DAYS_OPTIONS.map((day) => {
+                <p className="tournee-days-note">
+                  Les tournées sont principalement organisées le lundi, ce qui nous permet de vous
+                  offrir davantage de disponibilités. Les autres journées demeurent possibles, selon
+                  notre horaire et les disponibilités du café.
+                </p>
+
+                {/* Lundi mis en valeur sans présélection */}
+                <label
+                  className={`tournee-choice-card tournee-monday-card ${
+                    isMondayChecked ? 'selected' : ''
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={isMondayChecked}
+                    onChange={() => toggleArrayValue('days', MONDAY_OPTION)}
+                  />
+                  <span className="tournee-monday-text">{MONDAY_OPTION}</span>
+                  <span className="tournee-recommended-badge">Recommandé</span>
+                </label>
+
+                <div className="tournee-other-days-grid">
+                  {OTHER_DAYS_OPTIONS.map((day) => {
                     const checked = form.days.includes(day);
                     return (
                       <label
@@ -459,6 +593,60 @@ export default function TourneeNamasthePage() {
                   })}
                 </div>
               </div>
+
+              {/* Paiement */}
+              <div className="tournee-choices-group">
+                <label className="tournee-choices-label">
+                  Comment envisagez-vous le paiement?
+                </label>
+                <div className="tournee-two-col-grid">
+                  {PAYMENT_OPTIONS.map((option) => {
+                    const checked = form.paymentOption === option;
+                    return (
+                      <label
+                        key={option}
+                        className={`tournee-choice-card ${checked ? 'selected' : ''}`}
+                      >
+                        <input
+                          type="radio"
+                          name="paymentOption"
+                          value={option}
+                          checked={checked}
+                          onChange={handleFieldChange}
+                        />
+                        <span>{option}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Occasion */}
+              <div className="tournee-choices-group">
+                <label className="tournee-choices-label">
+                  Pour quelle occasion souhaitez-vous organiser une tournée?
+                </label>
+                <div className="tournee-two-col-grid">
+                  {OCCASION_OPTIONS.map((option) => {
+                    const checked = form.occasion === option;
+                    return (
+                      <label
+                        key={option}
+                        className={`tournee-choice-card ${checked ? 'selected' : ''}`}
+                      >
+                        <input
+                          type="radio"
+                          name="occasion"
+                          value={option}
+                          checked={checked}
+                          onChange={handleFieldChange}
+                        />
+                        <span>{option}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
 
             {/* Section 3 : Parlez-nous de votre équipe */}
@@ -494,7 +682,35 @@ export default function TourneeNamasthePage() {
                 </div>
               </div>
 
-              <div className="form-grid" style={{ marginTop: 20 }}>
+              <div className="tournee-choices-group">
+                <label className="tournee-choices-label">
+                  Seriez-vous ouverts à partager une photo de votre équipe avec vos breuvages ou à
+                  identifier le Café NamasThé sur vos réseaux sociaux?{' '}
+                  <span className="tournee-choices-sub">(facultatif)</span>
+                </label>
+                <div className="tournee-times-grid">
+                  {SOCIAL_COLLAB_OPTIONS.map((option) => {
+                    const checked = form.socialCollaboration === option;
+                    return (
+                      <label
+                        key={option}
+                        className={`tournee-choice-card ${checked ? 'selected' : ''}`}
+                      >
+                        <input
+                          type="radio"
+                          name="socialCollaboration"
+                          value={option}
+                          checked={checked}
+                          onChange={handleFieldChange}
+                        />
+                        <span>{option}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="form-grid" style={{ marginTop: 4 }}>
                 <div className="form-group full">
                   <label htmlFor="dietary">
                     Y a-t-il des restrictions alimentaires ou allergies à savoir ?
@@ -527,7 +743,9 @@ export default function TourneeNamasthePage() {
 
             <div className="tournee-footer-actions">
               <p className="tournee-disclaimer">
-                Demande sans engagement · Nous vous confirmerons la date par texto ou courriel.
+                Votre demande est sans engagement. Nous communiquerons avec vous par texto ou par
+                courriel pour discuter de votre offre personnalisée, des tarifs et de nos
+                disponibilités. La date sera confirmée d&apos;un commun accord.
               </p>
               <button
                 type="submit"

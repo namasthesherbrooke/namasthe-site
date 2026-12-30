@@ -1,12 +1,41 @@
-import { NextResponse } from 'next/server';
+import { NextResponse } from 'next/server.js';
 
-const ALLOWED_DAYS = new Set(['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi']);
+const ALLOWED_DAYS = new Set([
+  'Lundi',
+  'Lundi — Journée privilégiée',
+  'Mardi',
+  'Mercredi',
+  'Jeudi',
+  'Vendredi',
+]);
 const ALLOWED_TIMES = new Set([
   'Matin (7h00 – 11h00)',
   'Midi (11h00 – 14h00)',
   'Après-midi (14h00 – 17h00)',
 ]);
+const ALLOWED_PAYMENT = new Set([
+  'Chaque participant paie son breuvage.',
+  "L'employeur offre les breuvages.",
+  "L'employeur contribue à une partie du coût.",
+  'À déterminer.',
+  '',
+]);
+const ALLOWED_OCCASION = new Set([
+  'Découverte du Café NamasThé.',
+  'Reconnaissance des employés.',
+  "Activité d'équipe.",
+  'Occasion spéciale.',
+  'Simple pause gourmande entre collègues.',
+  'Autre.',
+  '',
+]);
 const ALLOWED_TRIED = new Set(['Oui', 'Non', 'Certains membres oui', '']);
+const ALLOWED_SOCIAL = new Set([
+  'Oui, avec plaisir!',
+  'Peut-être, à discuter.',
+  'Non.',
+  '',
+]);
 
 const RATE_WINDOW_MS = 10 * 60 * 1000;
 const RATE_LIMIT = 6;
@@ -41,6 +70,13 @@ function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
+function formatDateFr(isoDate) {
+  const cleaned = cleanText(isoDate, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(cleaned)) return 'Non précisée';
+  const [year, month, day] = cleaned.split('-');
+  return `${day}/${month}/${year}`;
+}
+
 export async function POST(req) {
   if (!checkSimpleRateLimit(req)) {
     return NextResponse.json(
@@ -66,6 +102,7 @@ export async function POST(req) {
   const province = cleanText(body?.province || 'Québec', 80);
   const postal = cleanText(body?.postal, 20).toUpperCase();
   const teamSizeNum = Number(body?.teamSize);
+  const estimatedOrdersNum = Number(body?.estimatedOrders);
 
   if (
     !orgName ||
@@ -77,7 +114,10 @@ export async function POST(req) {
     postal.length < 3 ||
     !Number.isFinite(teamSizeNum) ||
     teamSizeNum < 1 ||
-    teamSizeNum > 10000
+    teamSizeNum > 10000 ||
+    !Number.isFinite(estimatedOrdersNum) ||
+    estimatedOrdersNum < 1 ||
+    estimatedOrdersNum > 10000
   ) {
     return NextResponse.json(
       { error: 'Veuillez vérifier que tous les champs obligatoires sont correctement remplis.' },
@@ -91,11 +131,22 @@ export async function POST(req) {
   const timesArr = Array.isArray(body?.times)
     ? body.times.filter((t) => ALLOWED_TIMES.has(t))
     : [];
+  const paymentOption = ALLOWED_PAYMENT.has(body?.paymentOption)
+    ? body.paymentOption || 'Non précisé'
+    : 'Non précisé';
+  const occasion = ALLOWED_OCCASION.has(body?.occasion)
+    ? body.occasion || 'Non précisée'
+    : 'Non précisée';
+  const preferredDate = formatDateFr(body?.preferredDate);
   const triedBefore = ALLOWED_TRIED.has(body?.triedBefore)
     ? body.triedBefore || 'Non précisé'
     : 'Non précisé';
+  const socialCollaboration = ALLOWED_SOCIAL.has(body?.socialCollaboration)
+    ? body.socialCollaboration || 'Non précisé'
+    : 'Non précisé';
 
   const teamSize = String(Math.round(teamSizeNum));
+  const estimatedOrders = String(Math.round(estimatedOrdersNum));
   const days = daysArr.length > 0 ? daysArr.join(', ') : 'Non précisé';
   const times = timesArr.length > 0 ? timesArr.join(', ') : 'Non précisé';
   const dietary = cleanText(body?.dietary, 500) || 'Aucune mentionnée';
@@ -118,10 +169,15 @@ export async function POST(req) {
     ['Téléphone', phone],
     ['Courriel', email],
     ['Adresse complète', fullAddress],
-    ['Nombre de membres', `${teamSize} personnes`],
+    ['Nombre total de membres', `${teamSize} personnes`],
+    ['Commandes de breuvages estimées', `${estimatedOrders} personnes`],
+    ['Mode de paiement envisagé', paymentOption],
+    ['Occasion', occasion],
+    ['Date précise en tête', preferredDate],
     ['Journées préférées', days],
     ['Plages horaires', times],
     ['Ont déjà essayé le NamasThé', triedBefore],
+    ['Partage / réseaux sociaux', socialCollaboration],
     ['Restrictions / allergies', dietary],
     ['Notes supplémentaires', notes],
   ];
@@ -129,12 +185,12 @@ export async function POST(req) {
   const htmlContent = `
     <div style="font-family: Arial, sans-serif; max-width: 640px; margin: 0 auto; padding: 24px; border: 1px solid #F0E4DC; border-radius: 14px; background: #FFFFFF;">
       <div style="text-align: center; padding-bottom: 18px; border-bottom: 2px solid #FDF6F0;">
-        <p style="margin: 0; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: #2D5A3D; font-weight: bold;">Café Namasthé · Sherbrooke</p>
+        <p style="margin: 0; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: #2D5A3D; font-weight: bold;">Café NamasThé · Sherbrooke</p>
         <h2 style="margin: 8px 0 0 0; color: #B8003E;">🍵 Nouvelle demande de Tournée NamasThé</h2>
       </div>
 
       <p style="color: #5A4A42; font-size: 14px; margin: 18px 0;">
-        Une équipe locale souhaite recevoir une tournée gratuite de thés du Café Namasthé. Vous pouvez répondre directement à ce courriel pour joindre <strong>${escapeHtml(contactName)}</strong>.
+        Une équipe locale souhaite organiser une Tournée NamasThé. Vous pouvez répondre directement à ce courriel pour joindre <strong>${escapeHtml(contactName)}</strong>.
       </p>
 
       <table style="width: 100%; border-collapse: collapse; margin-top: 12px;">
@@ -142,7 +198,7 @@ export async function POST(req) {
           .map(
             ([label, val]) => `
             <tr>
-              <td style="padding: 10px 12px; border-bottom: 1px solid #F3EAE4; color: #5A4A42; font-weight: bold; width: 40%; vertical-align: top; font-size: 13px;">
+              <td style="padding: 10px 12px; border-bottom: 1px solid #F3EAE4; color: #5A4A42; font-weight: bold; width: 42%; vertical-align: top; font-size: 13px;">
                 ${escapeHtml(label)}
               </td>
               <td style="padding: 10px 12px; border-bottom: 1px solid #F3EAE4; color: #2C1810; font-size: 14px; white-space: pre-wrap;">
@@ -169,10 +225,10 @@ export async function POST(req) {
         'api-key': apiKey,
       },
       body: JSON.stringify({
-        sender: { name: 'Café Namasthé', email: 'namasthesherbrooke@gmail.com' },
-        to: [{ email: 'namasthesherbrooke@gmail.com', name: 'Café Namasthé' }],
+        sender: { name: 'Café NamasThé', email: 'namasthesherbrooke@gmail.com' },
+        to: [{ email: 'namasthesherbrooke@gmail.com', name: 'Café NamasThé' }],
         replyTo: { email, name: contactName },
-        subject: `🍵 Demande de Tournée NamasThé — ${orgName} (${teamSize} pers.)`,
+        subject: `🍵 Demande de Tournée NamasThé — ${orgName} (~${estimatedOrders} breuvages)`,
         htmlContent,
       }),
     });

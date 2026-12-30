@@ -27,28 +27,34 @@ import { CartProvider } from './context/CartContext';
 export const metadata = {
   metadataBase: new URL('https://cafenamasthesherbrooke.ca'),
   title: {
-    template: '%s | Café NamasThé Sherbrooke',
-    default: 'Café santé à Sherbrooke | Café NamasThé',
+    template: '%s | Café NamasThé',
+    default: 'Café NamasThé | Breuvages gourmands et café santé à Sherbrooke',
   },
-  description: "Café Namasthé est une oasis urbaine proposant des boissons vibrantes, des créations tropicales et une ambiance zen. Découvrez nos jus pressés, thés signatures et événements bien-être à Sherbrooke.",
-  keywords: "café, namasthé, sherbrooke, jus pressé, thé, bien-être, tropical, zen, boissons naturelles, bubble tea",
-  manifest: "/manifest.json",
+  description:
+    'Découvrez nos thés énergisants, shakes protéinés, bubble teas, matchas, cafés et breuvages gourmands dans un espace chaleureux à Sherbrooke.',
+  keywords:
+    'café namasthé, sherbrooke, thés énergisants, shakes protéinés, bubble tea, matcha, café santé, breuvages gourmands',
+  manifest: '/manifest.json',
+  alternates: {
+    canonical: '/',
+  },
   appleWebApp: {
     capable: true,
-    statusBarStyle: "default",
-    title: "Namasthé",
+    statusBarStyle: 'default',
+    title: 'NamasThé',
   },
   openGraph: {
-    title: "Café Namasthé | Oasis Urbaine à Sherbrooke",
-    description: "Découvrez nos boissons vibrantes, nos Bubble Teas et nos événements bien-être dans une ambiance zen.",
+    title: 'Café NamasThé | Breuvages gourmands et café santé à Sherbrooke',
+    description:
+      'Découvrez nos thés énergisants, shakes protéinés, bubble teas, matchas, cafés et breuvages gourmands dans un espace chaleureux à Sherbrooke.',
     url: 'https://cafenamasthesherbrooke.ca',
-    siteName: 'Café Namasthé',
+    siteName: 'Café NamasThé',
     images: [
       {
-        url: '/images/esprit_namasthe_v2.jpg',
+        url: 'https://cafenamasthesherbrooke.ca/og/accueil.jpg',
         width: 1200,
         height: 630,
-        alt: 'Intérieur du Café Namasthé',
+        alt: 'Breuvage gourmand au Café NamasThé à Sherbrooke',
       },
     ],
     locale: 'fr_CA',
@@ -56,9 +62,10 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Café Namasthé | Oasis Urbaine à Sherbrooke',
-    description: 'Découvrez nos boissons vibrantes, nos Bubble Teas et nos événements bien-être dans une ambiance zen.',
-    images: ['/images/esprit_namasthe_v2.jpg'],
+    title: 'Café NamasThé | Breuvages gourmands et café santé à Sherbrooke',
+    description:
+      'Découvrez nos thés énergisants, shakes protéinés, bubble teas, matchas, cafés et breuvages gourmands dans un espace chaleureux à Sherbrooke.',
+    images: ['https://cafenamasthesherbrooke.ca/og/accueil.jpg'],
   },
 };
 
@@ -73,8 +80,8 @@ export default function RootLayout({ children }) {
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'CafeOrCoffeeShop',
-    name: 'Café Namasthé',
-    image: 'https://cafenamasthesherbrooke.ca/images/esprit_namasthe_v2.jpg',
+    name: 'Café NamasThé',
+    image: 'https://cafenamasthesherbrooke.ca/og/accueil.jpg',
     '@id': 'https://cafenamasthesherbrooke.ca',
     url: 'https://cafenamasthesherbrooke.ca',
     telephone: '819-123-4567',

@@ -1,6 +1,32 @@
 export const metadata = {
   title: 'Politique de Confidentialité',
-  description: 'Découvrez comment le Café Namasthé protège et gère vos données personnelles conformément aux normes en vigueur.',
+  description:
+    'Découvrez comment le Café NamasThé protège et gère vos données personnelles conformément à la Loi 25 au Québec.',
+  alternates: { canonical: '/politique-confidentialite' },
+  openGraph: {
+    title: 'Politique de Confidentialité | Café NamasThé',
+    description:
+      'Découvrez comment le Café NamasThé protège et gère vos données personnelles conformément à la Loi 25 au Québec.',
+    url: 'https://cafenamasthesherbrooke.ca/politique-confidentialite',
+    siteName: 'Café NamasThé',
+    images: [
+      {
+        url: 'https://cafenamasthesherbrooke.ca/og/accueil.jpg',
+        width: 1200,
+        height: 630,
+        alt: 'Café NamasThé à Sherbrooke',
+      },
+    ],
+    locale: 'fr_CA',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Politique de Confidentialité | Café NamasThé',
+    description:
+      'Découvrez comment le Café NamasThé protège et gère vos données personnelles conformément à la Loi 25 au Québec.',
+    images: ['https://cafenamasthesherbrooke.ca/og/accueil.jpg'],
+  },
 };
 
 export default function PolitiqueConfidentialite() {
