@@ -7,6 +7,7 @@ export default function sitemap() {
     '/boutique',
     '/promotions',
     '/evenements',
+    '/tournee-namasthe',
   ].map((route) => ({
     url: `${baseUrl}${route}`,
     lastModified: new Date(),

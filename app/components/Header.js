@@ -68,6 +68,7 @@ export default function Header() {
     { href: '/creations', label: 'Menu VIP 🔒' },
     { href: '/notre-histoire', label: 'Notre Histoire' },
     { href: '/evenements', label: 'Événements' },
+    { href: '/tournee-namasthe', label: 'Tournée NamasThé' },
   ];
 
   // Liste des promotions pour la banderole

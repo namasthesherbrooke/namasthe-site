@@ -34,16 +34,7 @@ export default function AdminLayout({ children }) {
     setError('');
     setIsLoading(true);
 
-    // 1. Accepter le mot de passe rapide du portail
-    const normalizedPassword = password.toLowerCase().trim();
-    if (normalizedPassword === 'namasthe2026' || normalizedPassword === 'namasthé2026') {
-      localStorage.setItem('namasthe_admin_auth', 'true');
-      setIsAuthenticated(true);
-      setIsLoading(false);
-      return;
-    }
-
-    // 2. Sinon, vérifier avec le mot de passe du compte Supabase administrateur
+    // Vérifier avec le mot de passe du compte Supabase administrateur
     try {
       const { data, error: authError } = await supabase.auth.signInWithPassword({
         email: 'namasthesherbrooke@gmail.com',
@@ -176,6 +167,22 @@ export default function AdminLayout({ children }) {
           }}>
             📊 Tableau de bord
           </Link>
+
+          <Link href="/admin/dashboard" onClick={() => setIsMobileMenuOpen(false)} style={{ 
+            display: 'block', padding: '12px 20px', color: pathname.includes('/dashboard') ? 'white' : '#94A3B8', 
+            background: pathname.includes('/dashboard') ? 'rgba(255,255,255,0.05)' : 'transparent',
+            textDecoration: 'none', transition: 'all 0.2s', borderLeft: pathname.includes('/dashboard') ? '4px solid #38BDF8' : '4px solid transparent'
+          }}>
+            ⭐️ Club, Menu &amp; Fêtes
+          </Link>
+
+          <Link href="/admin/historique-ventes" onClick={() => setIsMobileMenuOpen(false)} style={{ 
+            display: 'block', padding: '12px 20px', color: pathname.includes('/historique-ventes') ? 'white' : '#94A3B8', 
+            background: pathname.includes('/historique-ventes') ? 'rgba(255,255,255,0.05)' : 'transparent',
+            textDecoration: 'none', transition: 'all 0.2s', borderLeft: pathname.includes('/historique-ventes') ? '4px solid #38BDF8' : '4px solid transparent'
+          }}>
+            🧾 Historique des ventes
+          </Link>
           
           <Link href="/admin/statistiques" onClick={() => setIsMobileMenuOpen(false)} style={{ 
             display: 'block', padding: '12px 20px', color: pathname.includes('/statistiques') ? 'white' : '#94A3B8', 
@@ -183,38 +190,6 @@ export default function AdminLayout({ children }) {
             textDecoration: 'none', transition: 'all 0.2s', borderLeft: pathname.includes('/statistiques') ? '4px solid #38BDF8' : '4px solid transparent'
           }}>
             📈 Statistiques
-          </Link>
-          
-          <Link href="/admin/ingredients" onClick={() => setIsMobileMenuOpen(false)} style={{ 
-            display: 'block', padding: '12px 20px', color: pathname.includes('/ingredients') ? 'white' : '#94A3B8', 
-            background: pathname.includes('/ingredients') ? 'rgba(255,255,255,0.05)' : 'transparent',
-            textDecoration: 'none', transition: 'all 0.2s', borderLeft: pathname.includes('/ingredients') ? '4px solid #38BDF8' : '4px solid transparent'
-          }}>
-            🥑 Ingrédients & Coûts
-          </Link>
-          
-          <Link href="/admin/recettes" onClick={() => setIsMobileMenuOpen(false)} style={{ 
-            display: 'block', padding: '12px 20px', color: pathname === '/admin/recettes' ? 'white' : '#94A3B8', 
-            background: pathname === '/admin/recettes' ? 'rgba(255,255,255,0.05)' : 'transparent',
-            textDecoration: 'none', transition: 'all 0.2s', borderLeft: pathname === '/admin/recettes' ? '4px solid #38BDF8' : '4px solid transparent'
-          }}>
-            🧪 Calculateur de Recettes
-          </Link>
-          
-          <Link href="/admin/catalogue" onClick={() => setIsMobileMenuOpen(false)} style={{ 
-            display: 'block', padding: '12px 20px', color: pathname.includes('/catalogue') ? 'white' : '#94A3B8', 
-            background: pathname.includes('/catalogue') ? 'rgba(255,255,255,0.05)' : 'transparent',
-            textDecoration: 'none', transition: 'all 0.2s', borderLeft: pathname.includes('/catalogue') ? '4px solid #38BDF8' : '4px solid transparent'
-          }}>
-            📚 Dossier Recettes
-          </Link>
-          
-          <Link href="/admin/finances" onClick={() => setIsMobileMenuOpen(false)} style={{ 
-            display: 'block', padding: '12px 20px', color: pathname.includes('/finances') ? 'white' : '#94A3B8', 
-            background: pathname.includes('/finances') ? 'rgba(255,255,255,0.05)' : 'transparent',
-            textDecoration: 'none', transition: 'all 0.2s', borderLeft: pathname.includes('/finances') ? '4px solid #38BDF8' : '4px solid transparent'
-          }}>
-            💰 Finances & Budget
           </Link>
         </nav>
         

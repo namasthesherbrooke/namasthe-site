@@ -481,9 +481,6 @@ export default function EvenementsPage() {
             <a href="#formulaire" className="btn btn-primary" id="btn-devis">
               Obtenir un devis gratuit en 24h
             </a>
-            <a href="#cal-booking" className="btn btn-outline" id="btn-menu">
-              Réserver maintenant
-            </a>
           </div>
         </div>
 
@@ -564,38 +561,6 @@ export default function EvenementsPage() {
             </button>
           </form>
         )}
-      </section>
-
-      {/* ========================================
-          RÉSERVATION (Intégration Cal.com)
-          ======================================== */}
-      <section className="section" id="cal-booking" style={{ background: '#Fdfcfb', padding: '80px 24px', borderTop: '1px solid rgba(0,0,0,0.05)' }}>
-        <div style={{ textAlign: 'center', marginBottom: '40px' }}>
-          <div style={{ fontSize: '2.5rem', marginBottom: '16px' }}>📅</div>
-          <h2 style={{ fontSize: '2.5rem', color: 'var(--text-dark)' }}>Prendre rendez-vous</h2>
-          <p style={{ fontSize: '1.1rem', color: 'var(--text-medium)', maxWidth: '600px', margin: '0 auto' }}>
-            Vous préférez en discuter directement avec nous ? Choisissez le moment qui vous convient.
-          </p>
-        </div>
-
-        <div style={{ 
-          maxWidth: '1060px', 
-          margin: '0 auto', 
-          background: 'var(--white)', 
-          borderRadius: '24px', 
-          overflow: 'hidden', 
-          boxShadow: 'var(--shadow-xl)',
-          minHeight: '750px'
-        }}>
-          <iframe
-            src="https://cal.com/cafenamasthe"
-            width="100%"
-            height="100%"
-            frameBorder="0"
-            title="Prise de rendez-vous Cal.com"
-            style={{ minHeight: '750px', border: 'none' }}
-          ></iframe>
-        </div>
       </section>
     </>
   );
