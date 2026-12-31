@@ -254,6 +254,7 @@ export default function OrderBuilder() {
       // Générer un ID unique
       id: `${selectedProduct.id}-${selectedVariation?.id || 'base'}-${Object.entries(selectedQuantities).map(([k,v]) => `${k}:${v}`).sort().join('-')}-${Date.now()}`,
       base_product_id: selectedVariation?.id || selectedProduct.id,
+      source: 'commande',
       name: `${selectedProduct.name}${customLabel}${variationName}${customRecipeLabel}${extrasNames}`,
       price: calculateTotal(),
       image: selectedProduct.image_url || '/logo.png', // Fallback image
@@ -338,7 +339,7 @@ export default function OrderBuilder() {
     <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '120px 20px 60px', fontFamily: 'var(--font-sans)' }}>
       <div style={{ textAlign: 'center', marginBottom: '60px' }}>
         <h1 style={{ fontFamily: 'var(--font-serif)', color: 'var(--crimson)', fontSize: 'clamp(2.5rem, 5vw, 3.5rem)', marginBottom: '15px' }}>Votre dose de bonheur,<br/>prête quand vous l'êtes.</h1>
-        <p style={{ color: '#666', fontSize: '1.2rem', maxWidth: '600px', margin: '0 auto', lineHeight: '1.6' }}>Créez votre breuvage de rêve sur mesure. Payez en ligne, évitez la file, et savourez l'instant.</p>
+        <p style={{ color: '#666', fontSize: '1.2rem', maxWidth: '600px', margin: '0 auto', lineHeight: '1.6' }}>Créez votre breuvage de rêve sur mesure. Commandez d&apos;avance, payez sur place, évitez la file et savourez l&apos;instant.</p>
         
         {/* Lien vers le suivi de commande */}
         <div style={{ marginTop: '25px', display: 'flex', justifyContent: 'center', gap: '15px', flexWrap: 'wrap' }}>
