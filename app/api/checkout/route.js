@@ -271,17 +271,19 @@ export async function POST(req) {
   }
 
   // 2. Pour les commandes café (sur place), enregistrer aussi dans Supabase orders (non bloquant)
+  let supabaseAdmin = null;
   if (
-    hasCommande &&
     process.env.NEXT_PUBLIC_SUPABASE_URL &&
     process.env.SUPABASE_SERVICE_ROLE_KEY
   ) {
-    try {
-      const supabaseAdmin = createClient(
-        process.env.NEXT_PUBLIC_SUPABASE_URL,
-        process.env.SUPABASE_SERVICE_ROLE_KEY
-      );
+    supabaseAdmin = createClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL,
+      process.env.SUPABASE_SERVICE_ROLE_KEY
+    );
+  }
 
+  if (hasCommande && supabaseAdmin) {
+    try {
       const contactSuffix = [
         hasValidPhone ? customerPhone : null,
         pickupLabel ? `Pour: ${pickupLabel}` : null,
@@ -315,6 +317,116 @@ export async function POST(req) {
     } catch (dbErr) {
       console.error('Insertion non bloquante Supabase commande sur place:', dbErr);
     }
+  }
+
+  // 3. Alertes temps réel : Ntfy (téléphone/tablette) + Push Expo (App Barista)
+  try {
+    const alertPromises = [];
+
+    // 3a. Notification Push Expo vers l'application Barista
+    if (supabaseAdmin) {
+      alertPromises.push(
+        (async () => {
+          const { data: usersData, error: usersErr } = await supabaseAdmin.auth.admin.listUsers();
+          if (usersErr || !usersData?.users) return;
+          const baristaUser = usersData.users.find(
+            (u) => u.email === 'namasthesherbrooke@gmail.com'
+          );
+          const pushToken = baristaUser?.user_metadata?.push_token;
+          if (!pushToken) return;
+
+          const pushTitle =
+            hasCommande && hasBoutique
+              ? '☕📦 Nouvelle Commande + Précommande !'
+              : hasBoutique
+              ? '📦 Nouvelle Précommande Boutique !'
+              : '☕ Nouvelle Commande (Sur place) !';
+
+          const pushBody = hasCommande
+            ? `${orderNumber} · ${customerName} (${allTotals.grandTotal.toFixed(2)} $) — ${pickupLabel}`
+            : `${orderNumber} · ${customerName} (${boutiqueTotals.grandTotal.toFixed(2)} $) — Virement Interac attendu`;
+
+          await fetch('https://exp.host/--/api/v2/push/send', {
+            method: 'POST',
+            headers: {
+              Accept: 'application/json',
+              'Accept-encoding': 'gzip, deflate',
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              to: pushToken,
+              sound: 'default',
+              title: pushTitle,
+              body: pushBody,
+              data: { orderNumber, hasCommande, hasBoutique },
+            }),
+          });
+        })().catch((e) => console.error('[PUSH ERROR]', e))
+      );
+    }
+
+    // 3b. Alerte Ntfy pour commande café (sur place)
+    if (hasCommande) {
+      const isPlanned = pickupType === 'custom' && selectedDate && selectedTime;
+      if (isPlanned) {
+        alertPromises.push(
+          fetch('https://ntfy.sh/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              topic: 'namasthe_barista_commandes',
+              title: 'COMMANDE PLANIFIÉE (SUR PLACE) 📅',
+              message: `Commande ${orderNumber} de ${customerName} (${commandeTotals.grandTotal.toFixed(2)} $) pour ${pickupLabel}.`,
+              priority: 4,
+              tags: ['calendar', 'coffee'],
+            }),
+          }).catch((e) => console.error('[NTFY PLANNED ERROR]', e))
+        );
+      } else {
+        // Alarme urgente 5x (toutes les 10s) pour les commandes à préparer dès que possible
+        for (let i = 0; i < 5; i++) {
+          const payload = {
+            topic: 'namasthe_barista_commandes',
+            title: 'NOUVELLE COMMANDE (SUR PLACE) ☕',
+            message:
+              i === 0
+                ? `Commande ${orderNumber} de ${customerName} (${commandeTotals.grandTotal.toFixed(2)} $) — Paiement sur place !`
+                : `Commande ${orderNumber} à préparer (Sur place) ! (Alerte ${i + 1}/5)`,
+            priority: 5,
+            tags: ['coffee', 'bell'],
+          };
+          if (i > 0) payload.delay = `${i * 10}s`;
+          alertPromises.push(
+            fetch('https://ntfy.sh/', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload),
+            }).catch((e) => console.error('[NTFY CAFE ERROR]', e))
+          );
+        }
+      }
+    }
+
+    // 3c. Alerte Ntfy pour précommande Boutique (1 notification propre)
+    if (hasBoutique) {
+      alertPromises.push(
+        fetch('https://ntfy.sh/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            topic: 'namasthe_barista_commandes',
+            title: 'PRÉCOMMANDE BOUTIQUE 📦',
+            message: `Précommande ${orderNumber} de ${customerName} (${boutiqueTotals.grandTotal.toFixed(2)} $) — Virement Interac attendu sur namasthesherbrooke@hotmail.com.`,
+            priority: 4,
+            tags: ['package', 'bell'],
+          }),
+        }).catch((e) => console.error('[NTFY BOUTIQUE ERROR]', e))
+      );
+    }
+
+    await Promise.allSettled(alertPromises);
+  } catch (alertErr) {
+    console.error('Erreur non bloquante alertes:', alertErr);
   }
 
   return NextResponse.json({
