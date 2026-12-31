@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server.js';
+import { NextResponse, after } from 'next/server.js';
 import { createClient } from '@supabase/supabase-js';
 
 const TPS_RATE = 0.05;
@@ -365,7 +365,40 @@ export async function POST(req) {
       );
     }
 
-    // 3b. Alerte Ntfy 5 dings (priorité 5/5) pour commande café (sur place)
+    const sendRapidNtfyBurst = async (title, firstMessage, repeatPrefix, tags) => {
+      // 1er ding immédiat avant la réponse client
+      await fetch('https://ntfy.sh/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          topic: 'namasthe_barista_commandes',
+          title,
+          message: firstMessage,
+          priority: 5,
+          tags,
+        }),
+      }).catch((e) => console.error('[NTFY BURST 1 ERROR]', e));
+
+      // 4 dings suivants très rapprochés (toutes les 1,5 s) en arrière-plan via after()
+      after(async () => {
+        for (let i = 1; i < 5; i++) {
+          await new Promise((resolve) => setTimeout(resolve, 1500));
+          await fetch('https://ntfy.sh/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              topic: 'namasthe_barista_commandes',
+              title,
+              message: `${repeatPrefix} — Rappel ${i + 1}/5 !`,
+              priority: 5,
+              tags,
+            }),
+          }).catch((e) => console.error(`[NTFY BURST ${i + 1} ERROR]`, e));
+        }
+      });
+    };
+
+    // 3b. Alerte Ntfy 5 dings très rapprochés (toutes les 1,5 s) pour commande café (sur place)
     if (hasCommande) {
       const isPlanned = pickupType === 'custom' && selectedDate && selectedTime;
       const baseTitle = isPlanned
@@ -375,50 +408,26 @@ export async function POST(req) {
         ? `Commande ${orderNumber} de ${customerName} (${commandeTotals.grandTotal.toFixed(2)} $) pour ${pickupLabel} — Paiement sur place !`
         : `Commande ${orderNumber} de ${customerName} (${commandeTotals.grandTotal.toFixed(2)} $) — Paiement sur place !`;
 
-      for (let i = 0; i < 5; i++) {
-        const payload = {
-          topic: 'namasthe_barista_commandes',
-          title: baseTitle,
-          message:
-            i === 0
-              ? firstMsg
-              : `Commande ${orderNumber} (${customerName}) — Rappel ${i + 1}/5 !`,
-          priority: 5,
-          tags: isPlanned ? ['calendar', 'bell'] : ['coffee', 'bell'],
-        };
-        if (i > 0) payload.delay = `${i * 10}s`;
-        alertPromises.push(
-          fetch('https://ntfy.sh/', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
-          }).catch((e) => console.error('[NTFY CAFE ERROR]', e))
-        );
-      }
+      alertPromises.push(
+        sendRapidNtfyBurst(
+          baseTitle,
+          firstMsg,
+          `Commande ${orderNumber} (${customerName})`,
+          isPlanned ? ['calendar', 'bell'] : ['coffee', 'bell']
+        )
+      );
     }
 
-    // 3c. Alerte Ntfy 5 dings (priorité 5/5) pour précommande Boutique
+    // 3c. Alerte Ntfy 5 dings très rapprochés (toutes les 1,5 s) pour précommande Boutique
     if (hasBoutique) {
-      for (let i = 0; i < 5; i++) {
-        const payload = {
-          topic: 'namasthe_barista_commandes',
-          title: 'PRÉCOMMANDE BOUTIQUE 📦',
-          message:
-            i === 0
-              ? `Précommande ${orderNumber} de ${customerName} (${boutiqueTotals.grandTotal.toFixed(2)} $) — Virement Interac attendu sur namasthesherbrooke@hotmail.com.`
-              : `Précommande Boutique ${orderNumber} (${customerName}) — Rappel ${i + 1}/5 !`,
-          priority: 5,
-          tags: ['package', 'bell'],
-        };
-        if (i > 0) payload.delay = `${i * 10}s`;
-        alertPromises.push(
-          fetch('https://ntfy.sh/', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
-          }).catch((e) => console.error('[NTFY BOUTIQUE ERROR]', e))
-        );
-      }
+      alertPromises.push(
+        sendRapidNtfyBurst(
+          'PRÉCOMMANDE BOUTIQUE 📦',
+          `Précommande ${orderNumber} de ${customerName} (${boutiqueTotals.grandTotal.toFixed(2)} $) — Virement Interac attendu sur namasthesherbrooke@hotmail.com.`,
+          `Précommande Boutique ${orderNumber} (${customerName})`,
+          ['package', 'bell']
+        )
+      );
     }
 
     await Promise.allSettled(alertPromises);
