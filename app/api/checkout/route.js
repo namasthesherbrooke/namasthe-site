@@ -386,7 +386,7 @@ export async function POST(req) {
           priority: 5,
           tags: isPlanned ? ['calendar', 'bell'] : ['coffee', 'bell'],
         };
-        if (i > 0) payload.delay = `${i * 6}s`;
+        if (i > 0) payload.delay = `${i * 10}s`;
         alertPromises.push(
           fetch('https://ntfy.sh/', {
             method: 'POST',
@@ -410,7 +410,7 @@ export async function POST(req) {
           priority: 5,
           tags: ['package', 'bell'],
         };
-        if (i > 0) payload.delay = `${i * 6}s`;
+        if (i > 0) payload.delay = `${i * 10}s`;
         alertPromises.push(
           fetch('https://ntfy.sh/', {
             method: 'POST',
