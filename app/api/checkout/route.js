@@ -365,63 +365,60 @@ export async function POST(req) {
       );
     }
 
-    // 3b. Alerte Ntfy pour commande café (sur place)
+    // 3b. Alerte Ntfy 5 dings (priorité 5/5) pour commande café (sur place)
     if (hasCommande) {
       const isPlanned = pickupType === 'custom' && selectedDate && selectedTime;
-      if (isPlanned) {
+      const baseTitle = isPlanned
+        ? 'COMMANDE PLANIFIÉE (SUR PLACE) 📅'
+        : 'NOUVELLE COMMANDE (SUR PLACE) ☕';
+      const firstMsg = isPlanned
+        ? `Commande ${orderNumber} de ${customerName} (${commandeTotals.grandTotal.toFixed(2)} $) pour ${pickupLabel} — Paiement sur place !`
+        : `Commande ${orderNumber} de ${customerName} (${commandeTotals.grandTotal.toFixed(2)} $) — Paiement sur place !`;
+
+      for (let i = 0; i < 5; i++) {
+        const payload = {
+          topic: 'namasthe_barista_commandes',
+          title: baseTitle,
+          message:
+            i === 0
+              ? firstMsg
+              : `Commande ${orderNumber} (${customerName}) — Rappel ${i + 1}/5 !`,
+          priority: 5,
+          tags: isPlanned ? ['calendar', 'bell'] : ['coffee', 'bell'],
+        };
+        if (i > 0) payload.delay = `${i * 6}s`;
         alertPromises.push(
           fetch('https://ntfy.sh/', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              topic: 'namasthe_barista_commandes',
-              title: 'COMMANDE PLANIFIÉE (SUR PLACE) 📅',
-              message: `Commande ${orderNumber} de ${customerName} (${commandeTotals.grandTotal.toFixed(2)} $) pour ${pickupLabel}.`,
-              priority: 4,
-              tags: ['calendar', 'coffee'],
-            }),
-          }).catch((e) => console.error('[NTFY PLANNED ERROR]', e))
+            body: JSON.stringify(payload),
+          }).catch((e) => console.error('[NTFY CAFE ERROR]', e))
         );
-      } else {
-        // Alarme urgente 5x (toutes les 10s) pour les commandes à préparer dès que possible
-        for (let i = 0; i < 5; i++) {
-          const payload = {
-            topic: 'namasthe_barista_commandes',
-            title: 'NOUVELLE COMMANDE (SUR PLACE) ☕',
-            message:
-              i === 0
-                ? `Commande ${orderNumber} de ${customerName} (${commandeTotals.grandTotal.toFixed(2)} $) — Paiement sur place !`
-                : `Commande ${orderNumber} à préparer (Sur place) ! (Alerte ${i + 1}/5)`,
-            priority: 5,
-            tags: ['coffee', 'bell'],
-          };
-          if (i > 0) payload.delay = `${i * 10}s`;
-          alertPromises.push(
-            fetch('https://ntfy.sh/', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(payload),
-            }).catch((e) => console.error('[NTFY CAFE ERROR]', e))
-          );
-        }
       }
     }
 
-    // 3c. Alerte Ntfy pour précommande Boutique (1 notification propre)
+    // 3c. Alerte Ntfy 5 dings (priorité 5/5) pour précommande Boutique
     if (hasBoutique) {
-      alertPromises.push(
-        fetch('https://ntfy.sh/', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            topic: 'namasthe_barista_commandes',
-            title: 'PRÉCOMMANDE BOUTIQUE 📦',
-            message: `Précommande ${orderNumber} de ${customerName} (${boutiqueTotals.grandTotal.toFixed(2)} $) — Virement Interac attendu sur namasthesherbrooke@hotmail.com.`,
-            priority: 4,
-            tags: ['package', 'bell'],
-          }),
-        }).catch((e) => console.error('[NTFY BOUTIQUE ERROR]', e))
-      );
+      for (let i = 0; i < 5; i++) {
+        const payload = {
+          topic: 'namasthe_barista_commandes',
+          title: 'PRÉCOMMANDE BOUTIQUE 📦',
+          message:
+            i === 0
+              ? `Précommande ${orderNumber} de ${customerName} (${boutiqueTotals.grandTotal.toFixed(2)} $) — Virement Interac attendu sur namasthesherbrooke@hotmail.com.`
+              : `Précommande Boutique ${orderNumber} (${customerName}) — Rappel ${i + 1}/5 !`,
+          priority: 5,
+          tags: ['package', 'bell'],
+        };
+        if (i > 0) payload.delay = `${i * 6}s`;
+        alertPromises.push(
+          fetch('https://ntfy.sh/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          }).catch((e) => console.error('[NTFY BOUTIQUE ERROR]', e))
+        );
+      }
     }
 
     await Promise.allSettled(alertPromises);
