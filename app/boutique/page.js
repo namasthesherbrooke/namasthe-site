@@ -85,10 +85,16 @@ const BOUTIQUE_BUBBLE_FLAVORS_WITH_SUGAR = [
   'Litchi (Avec sucre — 500 g)',
   'Mangue (Avec sucre — 500 g)',
   "Melon d'eau (Avec sucre — 500 g)",
+  'Orange (Avec sucre — 500 g)',
   'Pêche (Avec sucre — 500 g)',
   'Piña Colada (Avec sucre — 500 g)',
   'Pomme Verte (Avec sucre — 500 g)',
   'Punch Tropical (Avec sucre — 500 g)',
+];
+
+const BOUTIQUE_BUBBLE_FLAVORS_MINI = [
+  'MINI Bulles — Bleuet (Avec sucre — 1000 g)',
+  'MINI Bulles — Fraise (Avec sucre — 1000 g)',
 ];
 
 function getBoutiqueOptionConfigs(product, menuModifierLists) {
@@ -103,6 +109,7 @@ function getBoutiqueOptionConfigs(product, menuModifierLists) {
         groups: [
           { label: '✨ Sans sucre (0 g) — Petit pot 500 g', options: BOUTIQUE_BUBBLE_FLAVORS_SUGAR_FREE },
           { label: '🍬 Avec sucre — Petit pot 500 g', options: BOUTIQUE_BUBBLE_FLAVORS_WITH_SUGAR },
+          { label: '🫧 MINI bulles (Avec sucre) — 1000 g', options: BOUTIQUE_BUBBLE_FLAVORS_MINI },
         ],
       },
       {
@@ -132,6 +139,7 @@ function getBoutiqueOptionConfigs(product, menuModifierLists) {
         groups: [
           { label: '✨ Sans sucre (0 g) — Petit pot 500 g', options: BOUTIQUE_BUBBLE_FLAVORS_SUGAR_FREE },
           { label: '🍬 Avec sucre — Petit pot 500 g', options: BOUTIQUE_BUBBLE_FLAVORS_WITH_SUGAR },
+          { label: '🫧 MINI bulles (Avec sucre) — 1000 g', options: BOUTIQUE_BUBBLE_FLAVORS_MINI },
         ],
       },
     ];
